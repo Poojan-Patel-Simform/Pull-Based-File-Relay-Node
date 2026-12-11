@@ -27,7 +27,9 @@ export function createApp(): Express {
     }),
   );
   app.use(helmet());
-  app.use(cors({ origin: env.CORS_ORIGINS.includes('*') ? true : env.CORS_ORIGINS }));
+  app.use(
+    cors({ origin: env.CORS_ORIGINS.includes('*') ? true : env.CORS_ORIGINS, credentials: true }),
+  );
   app.use(compression());
   app.use(express.json({ limit: '1mb' }));
 

@@ -2,6 +2,7 @@ import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { prisma } from './core/db.js';
 import { logger } from './core/logger.js';
+import { startLoginSweep } from './modules/auth/services/auth.sweep.js';
 import { state } from './modules/health/health.routes.js';
 
 const app = createApp();
@@ -9,6 +10,8 @@ const app = createApp();
 const server = app.listen(env.PORT, env.HOST, () => {
   logger.info({ host: env.HOST, port: env.PORT, env: env.NODE_ENV }, 'Server listening');
 });
+
+startLoginSweep();
 
 let shuttingDown = false;
 

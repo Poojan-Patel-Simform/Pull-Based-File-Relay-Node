@@ -10,6 +10,10 @@ A live file-sharing service for two people in a **Room**. A **Receiver** can pre
 A person with an account who must be logged in to do anything.
 _Avoid_: Account, customer
 
+**Login**:
+A server-recorded authenticated state of a **User** on one device, identified by a secret token. A **User** can hold many at once; it ends on logout or after 30 days without use.
+_Avoid_: Session (taken by **Room** and **Transfer** vocabulary), auth token
+
 **Relay**:
 The Express server that sits between **Sender** and **Receiver** and passes bytes through without storing them.
 _Avoid_: Server (when you mean the role), backend, proxy
