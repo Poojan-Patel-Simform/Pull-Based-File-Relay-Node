@@ -3,7 +3,9 @@ FROM node:22-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --ignore-scripts
-COPY tsconfig*.json ./
+COPY tsconfig*.json prisma.config.ts ./
+COPY prisma ./prisma
+RUN npx prisma generate
 COPY src ./src
 RUN npm run build
 

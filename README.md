@@ -10,7 +10,8 @@ Node >= 22 (see `.nvmrc`), npm.
 
 ```bash
 cp .env.example .env
-npm install
+docker compose up -d db   # PostgreSQL (set POSTGRES_PORT if 5432 is taken)
+npm install              # also generates the Prisma client
 npm run dev
 ```
 
@@ -23,6 +24,17 @@ npm run dev
 | `npm run typecheck`               | Type check only                   |
 | `npm run lint` / `lint:fix`       | ESLint                            |
 | `npm run format` / `format:check` | Prettier                          |
+
+## Database
+
+PostgreSQL via Prisma 7 (`prisma/schema.prisma`, client generated to `src/generated/prisma`).
+Migrations are never run on app boot: apply them with `npm run db:deploy` as a deploy step.
+
+| Script                     | Purpose                              |
+| -------------------------- | ------------------------------------ |
+| `db:generate`              | Regenerate the Prisma client         |
+| `db:migrate` / `db:deploy` | Create+apply (dev) / apply (deploy)  |
+| `db:studio` / `db:reset`   | Browse data / reset the dev database |
 
 ## Endpoints
 

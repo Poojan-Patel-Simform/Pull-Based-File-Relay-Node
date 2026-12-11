@@ -1,5 +1,6 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
+import { prisma } from './core/db.js';
 import { logger } from './core/logger.js';
 import { state } from './modules/health/health.routes.js';
 
@@ -28,8 +29,15 @@ function shutdown(reason: string, exitCode = 0): void {
       logger.error({ err }, 'Error while closing server');
       process.exit(1);
     }
-    logger.info('Shutdown complete');
-    process.exit(exitCode);
+    prisma
+      .$disconnect()
+      .catch((e: unknown) => {
+        logger.error({ err: e }, 'Error while disconnecting database');
+      })
+      .finally(() => {
+        logger.info('Shutdown complete');
+        process.exit(exitCode);
+      });
   });
   server.closeIdleConnections();
 }

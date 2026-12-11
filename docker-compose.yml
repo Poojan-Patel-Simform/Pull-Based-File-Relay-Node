@@ -1,4 +1,21 @@
 services:
+  db:
+    image: postgres:17-alpine
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-relay}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-relay}
+      POSTGRES_DB: ${POSTGRES_DB:-relay}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
   app:
     build: .
     ports:
@@ -7,7 +24,14 @@ services:
       NODE_ENV: production
       PORT: 3000
       LOG_LEVEL: info
+      DATABASE_URL: postgresql://${POSTGRES_USER:-relay}:${POSTGRES_PASSWORD:-relay}@db:5432/${POSTGRES_DB:-relay}
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
     read_only: true
     security_opt:
       - no-new-privileges:true
+
+volumes:
+  pgdata:
