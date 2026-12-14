@@ -67,7 +67,7 @@ export async function createLogin(userId: string): Promise<{ token: string; expi
 
 /**
  * Resolves a raw `Cookie` header to the authenticated User, or null.
- * Transport-agnostic: used by the HTTP middleware and the WebSocket upgrade handler.
+ * Transport-agnostic: used by the HTTP middleware and the Socket.IO handshake.
  */
 export async function authenticate(cookieHeader: string | undefined): Promise<AuthContext | null> {
   const token = readCookie(cookieHeader, LOGIN_COOKIE);
@@ -92,14 +92,23 @@ export async function authenticate(cookieHeader: string | undefined): Promise<Au
   return ctx;
 }
 
-/** Ends the Login for this cookie header, if any. Idempotent. */
-export async function endLogin(cookieHeader: string | undefined): Promise<void> {
+/** Ends the Login for this cookie header, if any, and returns its id. Idempotent. */
+export async function endLogin(cookieHeader: string | undefined): Promise<string | null> {
   const token = readCookie(cookieHeader, LOGIN_COOKIE);
-  if (!token || !TOKEN_PATTERN.test(token)) return;
-  await prisma.login.deleteMany({ where: { tokenHash: hashToken(token) } });
+  if (!token || !TOKEN_PATTERN.test(token)) return null;
+  const tokenHash = hashToken(token);
+  const login = await prisma.login.findUnique({ where: { tokenHash }, select: { id: true } });
+  await prisma.login.deleteMany({ where: { tokenHash } });
+  return login?.id ?? null;
 }
 
-export async function purgeExpiredLogins(): Promise<number> {
-  const { count } = await prisma.login.deleteMany({ where: { expiresAt: { lte: new Date() } } });
-  return count;
+/** Deletes expired Logins and returns their ids. */
+export async function purgeExpiredLogins(): Promise<string[]> {
+  const expired = await prisma.login.findMany({
+    where: { expiresAt: { lte: new Date() } },
+    select: { id: true },
+  });
+  const ids = expired.map((l) => l.id);
+  if (ids.length > 0) await prisma.login.deleteMany({ where: { id: { in: ids } } });
+  return ids;
 }

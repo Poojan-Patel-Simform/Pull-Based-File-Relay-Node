@@ -4,6 +4,7 @@ import { prisma } from './core/db.js';
 import { logger } from './core/logger.js';
 import { startLoginSweep } from './modules/auth/services/auth.sweep.js';
 import { state } from './modules/health/health.routes.js';
+import { closeRealtime, initRealtime } from './realtime/server.js';
 
 const app = createApp();
 
@@ -11,6 +12,7 @@ const server = app.listen(env.PORT, env.HOST, () => {
   logger.info({ host: env.HOST, port: env.PORT, env: env.NODE_ENV }, 'Server listening');
 });
 
+initRealtime(server);
 startLoginSweep();
 
 let shuttingDown = false;
@@ -27,6 +29,7 @@ function shutdown(reason: string, exitCode = 0): void {
   }, env.SHUTDOWN_TIMEOUT_MS);
   timer.unref();
 
+  closeRealtime();
   server.close((err) => {
     if (err) {
       logger.error({ err }, 'Error while closing server');

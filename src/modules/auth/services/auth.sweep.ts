@@ -1,4 +1,5 @@
 import { logger } from '../../../core/logger.js';
+import { disconnectLogin } from '../../../realtime/server.js';
 import { LOGIN_SWEEP_INTERVAL_MS } from '../auth.config.js';
 import { purgeExpiredLogins } from './auth.service.js';
 
@@ -6,8 +7,9 @@ import { purgeExpiredLogins } from './auth.service.js';
 export function startLoginSweep(): void {
   const run = (): void => {
     purgeExpiredLogins()
-      .then((count) => {
-        if (count > 0) logger.info({ count }, 'Purged expired logins');
+      .then((ids) => {
+        for (const id of ids) disconnectLogin(id);
+        if (ids.length > 0) logger.info({ count: ids.length }, 'Purged expired logins');
       })
       .catch((err: unknown) => {
         logger.error({ err }, 'Login sweep failed');

@@ -6,7 +6,7 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
  * True if `origin` is one of the configured CORS origins ("*" allows any).
- * Shared by the HTTP guard below and the WebSocket upgrade handler (ADR 0006).
+ * Shared by the HTTP guard below and the Socket.IO handshake (ADR 0006).
  */
 export function isAllowedOrigin(origin: string): boolean {
   return env.CORS_ORIGINS.includes('*') || env.CORS_ORIGINS.includes(origin);

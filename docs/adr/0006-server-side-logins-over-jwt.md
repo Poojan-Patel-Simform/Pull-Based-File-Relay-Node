@@ -1,6 +1,6 @@
 # Authenticate with server-side Logins in an HttpOnly cookie, not JWTs
 
-A **User** proves who they are with an opaque random token held in an `HttpOnly`, `SameSite=Lax` cookie. The **Relay** stores only the SHA-256 hash of that token in Postgres as a **Login**, so a database leak does not yield usable credentials. Passwords are hashed with the built-in `crypto.scrypt`. The auth module adds no third-party packages. The same `authenticate(cookieHeader)` function serves HTTP requests and the WebSocket upgrade of the **Sender** channel (ADR 0003).
+A **User** proves who they are with an opaque random token held in an `HttpOnly`, `SameSite=Lax` cookie. The **Relay** stores only the SHA-256 hash of that token in Postgres as a **Login**, so a database leak does not yield usable credentials. Passwords are hashed with the built-in `crypto.scrypt`. The auth module adds no third-party packages. The same `authenticate(cookieHeader)` function serves HTTP requests and the Socket.IO handshake (ADR 0008).
 
 ## Considered Options
 
@@ -11,4 +11,4 @@ A **User** proves who they are with an opaque random token held in an `HttpOnly`
 
 - Every authenticated request costs one indexed lookup. Expiry is extended at most once per hour to avoid a write per request.
 - CSRF is handled by `SameSite=Lax`, the `Origin` check and JSON-only bodies, not by tokens.
-- The WebSocket upgrade must run the same `Origin` check, since cookies are sent on cross-site upgrades.
+- The Socket.IO handshake must run the same `Origin` check, since cookies are sent on cross-site upgrades.

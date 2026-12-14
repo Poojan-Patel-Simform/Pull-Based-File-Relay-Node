@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { parse } from '../../../core/validate.js';
+import { disconnectLogin } from '../../../realtime/server.js';
 import { loginSchema, registerSchema } from '../schemas/auth.schemas.js';
 import {
   createLogin,
@@ -24,7 +25,8 @@ export async function login(req: Request, res: Response): Promise<void> {
 }
 
 export async function logout(req: Request, res: Response): Promise<void> {
-  await endLogin(req.headers.cookie);
+  const loginId = await endLogin(req.headers.cookie);
+  if (loginId) disconnectLogin(loginId);
   clearLoginCookie(res);
   res.status(204).end();
 }

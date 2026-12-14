@@ -19,23 +19,27 @@ The Express server that sits between **Sender** and **Receiver** and passes byte
 _Avoid_: Server (when you mean the role), backend, proxy
 
 **Room**:
-A private space holding at most two **Members**, in which **Files** are shared.
+A private space holding at most two **Members**, in which the **Sender** shares **Files** with the **Receiver**. The creator picks which role to take; there is no special "owner" afterwards. When the last **Member** leaves, the **Room** is deleted.
 _Avoid_: Session, channel, group
 
 **Member**:
 A **User**'s participation in a **Room**, occupying one **Seat**.
 _Avoid_: Participant, peer
 
+**Online**:
+A **Member** whose **User** has at least one live connection to the **Relay**, on any tab or device. It is derived from live connections and is not stored. A **Member** is shown **Online** or offline to the other **Member** only after a short grace period, so a page reload does not flicker.
+_Avoid_: Present, connected (when you mean the **Member**'s status)
+
 **Idle Room**:
-A **Room** with no connected **Member** and no **Transfer** for a configured period (default 7 days); it and its contents are deleted.
+A **Room** with no **Online** **Member** and no **Transfer** for a configured period (default 7 days), counted from the last disconnect or **Transfer**; it and its contents are deleted.
 _Avoid_: Expired room (a **Room** never expires; only its **Invite** does)
 
 **Seat**:
-One of the two positions (1 or 2) in a **Room**; a **Member** holds exactly one.
+One of the two positions (1 or 2) in a **Room**; a **Member** holds exactly one. Each **Seat** carries a fixed role, **Sender** or **Receiver**, set when the **Room** is created; the two **Seats** always hold opposite roles. A **Seat** can be vacated and refilled, and keeps its role.
 _Avoid_: Slot
 
 **Invite**:
-A link carrying a long random token, which lets a second **User** become a **Member** of a **Room**. Expires, and stops working once the second **Seat** is taken.
+A link carrying a long random token, which lets a second **User** become a **Member** of a **Room**. Expires (default 24 hours), and stops working once the second **Seat** is taken or when a new **Invite** replaces it. Any **Member** can issue a new **Invite** while a **Seat** is empty. The joiner takes the empty **Seat**, and its role.
 _Avoid_: Share link, join link
 
 ### Sharing
@@ -45,11 +49,11 @@ Metadata (name, size, last-modified) registered by a **Member** for a file that 
 _Avoid_: Upload, attachment
 
 **Sender**:
-The **Member** who registered a given **File**. A role per **File**, not a kind of **User**.
+The role of the **Seat** that shares **Files** in a **Room**; only the **Sender** can register a **File**. Fixed for the life of the **Room**, not a kind of **User**.
 _Avoid_: Uploader, host
 
 **Receiver**:
-The other **Member** of the **Room**, who requests bytes of a given **File**. A role per **File**, not a kind of **User**.
+The role of the other **Seat**, whose **Member** requests bytes of the **Sender**'s **Files**. Fixed for the life of the **Room**, not a kind of **User**.
 _Avoid_: Downloader, client
 
 **Transfer**:
